@@ -1,20 +1,38 @@
 <?php
-
-use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EtudiantController;
+use App\Http\Controllers\CoursController;
+use App\Http\Controllers\NoteController;
+use App\Http\Controllers\InscriptionController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', fn() => redirect('/login'));
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Routes auth (login, register, logout) — générées par Breeze
+require __DIR__.'/auth.php';
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 
-require __DIR__.'/auth.php';
+    // Dashboard selon rôle
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
+
+    // Admin seulement
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('etudiants', EtudiantController::class);
+        Route::resource('professeurs', \App\Http\Controllers\ProfesseurController::class);
+    });
+
+    // Admin + Professeur
+    Route::middleware('role:admin,professeur')->group(function () {
+        Route::resource('cours', CoursController::class);
+        Route::resource('notes', NoteController::class)
+        ->except(['show', 'edit', 'update']);
+        Route::resource('inscriptions', InscriptionController::class)
+            ->only(['index', 'store', 'destroy']);
+    });
+
+    // Tous les rôles connectés
+    Route::get('/mon-profil', fn() => view('profil.index'))
+        ->name('profil');
+});
