@@ -18,6 +18,7 @@ class DashboardController extends Controller
         if ($user->isAdmin()) {
             $stats = [
                 'etudiants' => \App\Models\Etudiant::count(),
+                'professeurs' => \App\Models\Professeur::count(),
                 'cours'     => \App\Models\Cours::count(),
                 'notes'     => \App\Models\Note::count(),
             ];

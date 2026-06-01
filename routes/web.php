@@ -28,9 +28,11 @@ Route::middleware('auth')->group(function () {
         Route::resource('cours', CoursController::class);
         Route::resource('notes', NoteController::class)
         ->except(['show', 'edit', 'update']);
-        Route::resource('inscriptions', InscriptionController::class)
-            ->only(['index', 'store', 'destroy']);
     });
+
+    // Professeur + Étudiant - Peut voir inscriptions (Professeur gère, Étudiant voit les siennes)
+    Route::resource('inscriptions', InscriptionController::class)
+        ->only(['index', 'store', 'destroy']);
 
     // Tous les rôles connectés
     Route::get('/mon-profil', fn() => view('profil.index'))
